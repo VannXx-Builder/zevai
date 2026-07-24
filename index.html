@@ -1,0 +1,801 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEV AI - Master Prompt Generator Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f3ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                            neon: '#00f2fe'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glow-effect {
+            box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.3);
+        }
+        .glow-effect-cyan {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.4);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 custom-scrollbar">
+
+    <!-- Header / Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/20">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                        <i class="fa-solid font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400 fa-bolt text-lg"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400">ZEV AI</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 rounded-full">PRO v3.5</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-medium">Master AI Prompt Studio Engine</p>
+                </div>
+            </div>
+
+            <!-- API Settings Trigger & Info -->
+            <div class="flex items-center space-x-3">
+                <div id="apiStatusBadge" class="hidden sm:flex items-center space-x-2 px-3 py-1 rounded-full text-xs bg-slate-800 border border-slate-700">
+                    <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="statusText" class="text-slate-300 font-medium">API Key Belum Diset</span>
+                </div>
+                
+                <button id="openApiModalBtn" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-lg shadow-indigo-600/30">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Pengaturan API</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+        
+        <!-- Navigation Tabs for Prompt Generators -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-900/60 p-1.5 rounded-2xl border border-slate-800/80">
+            <button onclick="switchTab('website')" id="tab-website" class="tab-btn flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white shadow-md">
+                <i class="fa-solid fa-code text-cyan-300"></i>
+                <span>1. Prompt Website</span>
+            </button>
+            <button onclick="switchTab('app')" id="tab-app" class="tab-btn flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all duration-200">
+                <i class="fa-solid fa-mobile-screen-button text-purple-400"></i>
+                <span>2. Prompt Aplikasi Jadi</span>
+            </button>
+            <button onclick="switchTab('image')" id="tab-image" class="tab-btn flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all duration-200">
+                <i class="fa-solid fa-image text-emerald-400"></i>
+                <span>3. Prompt Foto / Gambar</span>
+            </button>
+            <button onclick="switchTab('video')" id="tab-video" class="tab-btn flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all duration-200">
+                <i class="fa-solid fa-video text-rose-400"></i>
+                <span>4. Prompt Video Sinematik</span>
+            </button>
+        </div>
+
+        <!-- Main Content Area: Left Input Form, Right Master Prompt Output -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- LEFT PANEL: Dynamic Form Inputs -->
+            <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Form 1: Website Prompt Generator -->
+                <div id="form-website" class="tab-content space-y-4">
+                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-800">
+                        <i class="fa-solid fa-laptop-code text-cyan-400 text-lg"></i>
+                        <h2 class="text-base font-bold text-white">Generator Prompt Arsitektur Website</h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tipe Website / Proyek</label>
+                        <input type="text" id="webType" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Landing Page E-Commerce, Portfolio Pribadi, SaaS Dashboard...">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Teknologi / Tech Stack Utama</label>
+                        <input type="text" id="webTech" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: HTML CSS JS Single File, React + Tailwind, Next.js...">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Gaya Desain & Estetika Visual</label>
+                        <input type="text" id="webStyle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Cyberpunk Dark Mode, Minimalist Clean White, Glassmorphism...">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Fitur Utama & Deskripsi Detail</label>
+                        <textarea id="webFeatures" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 custom-scrollbar" placeholder="Contoh: Fitur pembuat kartu AI otomatis, integrasi dark mode toggle, animasi card hover, responsive mobile navbar..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Form 2: Full App Prompt Generator -->
+                <div id="form-app" class="tab-content hidden space-y-4">
+                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-800">
+                        <i class="fa-solid fa-cubes text-purple-400 text-lg"></i>
+                        <h2 class="text-base font-bold text-white">Generator Prompt Aplikasi Jadi (Full-Stack)</h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Platform Target Aplikasi</label>
+                        <input type="text" id="appPlatform" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: React Native iOS/Android, Single-File Web App, Flutter Desktop...">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Arsitektur & State Management</label>
+                        <input type="text" id="appArch" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Firebase Firestore, Redux Toolkit, Context API + LocalStorage...">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Fitur Aplikasi & Logika Bisnis</label>
+                        <textarea id="appLogic" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 custom-scrollbar" placeholder="Jelaskan alur aplikasi: Sistem login, input form, pencarian filter, sistem notifikasi toast, error boundaries, manajemen data..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Form 3: Image Prompt Generator -->
+                <div id="form-image" class="tab-content hidden space-y-4">
+                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-800">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-400 text-lg"></i>
+                        <h2 class="text-base font-bold text-white">Generator Prompt Foto / Gambar Presisi Akurat</h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Engine AI Target</label>
+                        <input type="text" id="imgEngine" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Midjourney v6.1, DALL-E 3, Flux.1, Stable Diffusion...">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Subjek Utama & Aksi Scene</label>
+                        <input type="text" id="imgSubject" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Seorang astronot wanita membaca buku Kuno di perpustakaan kosmik">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Gaya Art / Fotografi</label>
+                            <input type="text" id="imgStyle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Cinematic 3D Render, Hyper-realistic Portrait, Anime Studio Ghibli...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Lensa & Angle Kamera</label>
+                            <input type="text" id="imgLens" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: 85mm f/1.4 Lens Eye Level, Ultra-Wide 16mm, Drone View...">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Pencahayaan (Lighting)</label>
+                            <input type="text" id="imgLighting" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Golden Hour Sunlight, Cinematic Chiaroscuro, Neon Cyber Haze...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Aspek Rasio (Aspect Ratio)</label>
+                            <input type="text" id="imgRatio" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: --ar 16:9, Square 1:1, Vertical 9:16...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form 4: Video Prompt Generator -->
+                <div id="form-video" class="tab-content hidden space-y-4">
+                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-800">
+                        <i class="fa-solid fa-clapperboard text-rose-400 text-lg"></i>
+                        <h2 class="text-base font-bold text-white">Generator Prompt Video Sinematik</h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Video AI Generator Target</label>
+                        <input type="text" id="vidEngine" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: OpenAI Sora, Runway Gen-3, Luma Dream Machine...">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Skenario Adegan Video</label>
+                        <textarea id="vidScene" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 custom-scrollbar" placeholder="Contoh: Kamera melintasi jalanan kota cyberpunk yang basah terkena hujan malam hari..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Pergerakan Kamera (Camera Motion)</label>
+                            <input type="text" id="vidMotion" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: Smooth Dolly Forward, 360 Orbital, FPV Drone Pass...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Frame Rate & Kecepatan Motion</label>
+                            <input type="text" id="vidFps" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="Contoh: 24fps Cinematic Slow Motion, 60fps High Action, Timelapse...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row gap-3">
+                    <button onclick="generateMasterPrompt()" class="flex-1 bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 hover:opacity-95 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2 transition">
+                        <i class="fa-solid fa-wand-sparkles"></i>
+                        <span>Rakit Prompt Zev AI (Instan)</span>
+                    </button>
+                    
+                    <button onclick="enhanceWithAI()" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-semibold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>Sempurnakan via AI</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Master Prompt Output & Live Tester -->
+            <div class="lg:col-span-6 space-y-4">
+                
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col h-[520px] relative">
+                    
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Hasil Prompt Zev AI</h2>
+                        </div>
+
+                        <div class="flex items-center space-x-2">
+                            <button onclick="copyOutputPrompt()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-semibold text-slate-200 transition flex items-center space-x-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin Prompt</span>
+                            </button>
+                            <button onclick="downloadPrompt()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-semibold text-slate-200 transition flex items-center space-x-1.5">
+                                <i class="fa-solid fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Output Prompt Text Box -->
+                    <div class="flex-1 my-3 bg-slate-950 rounded-xl p-4 border border-slate-800/80 overflow-y-auto custom-scrollbar relative">
+                        <div id="outputLoading" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center z-10 space-y-3">
+                            <div class="w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin"></div>
+                            <span class="text-xs font-semibold text-indigo-300">Zev AI sedang memproses & meracik prompt...</span>
+                        </div>
+
+                        <pre id="outputPrompt" class="code-font text-xs text-indigo-100 whitespace-pre-wrap leading-relaxed">Klik tombol "Rakit Prompt Zev AI" di sebelah kiri untuk membuat prompt tingkat lanjut secara otomatis, atau tekan "Sempurnakan via AI" untuk optimasi mendalam menggunakan kecerdasan buatan.</pre>
+                    </div>
+
+                    <!-- Live AI Test Runner -->
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <div class="text-[11px] text-slate-400">
+                            Status Engine: <span id="engineStatus" class="text-emerald-400 font-semibold">Siap Digunakan</span>
+                        </div>
+                        <button onclick="runPromptExecution()" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-500 hover:opacity-90 text-white font-bold rounded-lg text-xs flex items-center space-x-2 transition shadow-lg shadow-emerald-600/20">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Uji Prompt dengan AI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live AI Response Preview Modal/Box -->
+                <div id="aiExecutionResultBox" class="hidden bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4 shadow-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center space-x-2">
+                            <i class="fa-solid fa-microchip"></i>
+                            <span>Hasil Eksekusi AI (Live Output)</span>
+                        </span>
+                        <button onclick="document.getElementById('aiExecutionResultBox').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div id="aiExecutionResultText" class="code-font text-xs text-slate-300 max-h-48 overflow-y-auto custom-scrollbar bg-slate-950 p-3 rounded-xl border border-slate-800 whitespace-pre-wrap"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- API Settings Modal -->
+    <div id="apiModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-sliders text-indigo-400 text-lg"></i>
+                    <h3 class="text-base font-bold text-white">Konfigurasi API Key Zev AI</h3>
+                </div>
+                <button onclick="toggleApiModal(false)" class="text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 my-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Pilih Provider API</label>
+                    <select id="apiProviderSelect" onchange="onProviderChange()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                        <option value="gemini">Google Gemini API (Official)</option>
+                        <option value="openrouter">OpenRouter API (Multi-Model)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label id="apiKeyLabel" class="block text-xs font-semibold text-slate-300 mb-1">Gemini API Key</label>
+                    <div class="relative">
+                        <input type="password" id="apiKeyInput" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-3 pr-10 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 code-font" placeholder="Masukkan API Key Anda...">
+                        <button onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs">
+                            <i id="eyeIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">API Key tersimpan secara aman di lokal browser pengguna (LocalStorage).</p>
+                </div>
+
+                <div id="openrouterModelGroup" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Pilih Model OpenRouter</label>
+                    <select id="openrouterModelSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                        <option value="google/gemini-2.5-flash">google/gemini-2.5-flash</option>
+                        <option value="anthropic/claude-3.5-sonnet">anthropic/claude-3.5-sonnet</option>
+                        <option value="openai/gpt-4o-mini">openai/gpt-4o-mini</option>
+                        <option value="meta-llama/llama-3.3-70b-instruct">meta-llama/llama-3.3-70b-instruct</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex justify-end space-x-2">
+                <button onclick="toggleApiModal(false)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition">Batal</button>
+                <button onclick="saveApiSettings()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs shadow-lg shadow-indigo-600/30 transition">Simpan API Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 border border-indigo-500/50 text-indigo-100 px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toastMsg" class="text-xs font-semibold">Pesan Notifikasi</span>
+    </div>
+
+    <script>
+        // State Management
+        let currentTab = 'website';
+        let apiProvider = localStorage.getItem('zev_provider') || 'gemini';
+        let apiKey = localStorage.getItem('zev_key') || '';
+        let openrouterModel = localStorage.getItem('zev_or_model') || 'google/gemini-2.5-flash';
+
+        // DOM Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('apiProviderSelect').value = apiProvider;
+            document.getElementById('apiKeyInput').value = apiKey;
+            document.getElementById('openrouterModelSelect').value = openrouterModel;
+            onProviderChange();
+            updateApiStatusBadge();
+            
+            // Trigger initial prompt generation
+            generateMasterPrompt();
+        });
+
+        // Tab Switching Logic
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            // Tab styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+            activeBtn.classList.remove('text-slate-400');
+
+            // Form visibility
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`form-${tabName}`).classList.remove('hidden');
+
+            generateMasterPrompt();
+        }
+
+        // Modal Handlers
+        document.getElementById('openApiModalBtn').addEventListener('click', () => toggleApiModal(true));
+        function toggleApiModal(show) {
+            const modal = document.getElementById('apiModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('apiKeyInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function onProviderChange() {
+            const provider = document.getElementById('apiProviderSelect').value;
+            const label = document.getElementById('apiKeyLabel');
+            const modelGroup = document.getElementById('openrouterModelGroup');
+
+            if (provider === 'gemini') {
+                label.innerText = 'Gemini API Key (Google AI Studio)';
+                modelGroup.classList.add('hidden');
+            } else {
+                label.innerText = 'OpenRouter API Key';
+                modelGroup.classList.remove('hidden');
+            }
+        }
+
+        function saveApiSettings() {
+            apiProvider = document.getElementById('apiProviderSelect').value;
+            apiKey = document.getElementById('apiKeyInput').value.trim();
+            openrouterModel = document.getElementById('openrouterModelSelect').value;
+
+            localStorage.setItem('zev_provider', apiProvider);
+            localStorage.setItem('zev_key', apiKey);
+            localStorage.setItem('zev_or_model', openrouterModel);
+
+            toggleApiModal(false);
+            updateApiStatusBadge();
+            showToast('Pengaturan API Key berhasil disimpan!', 'success');
+        }
+
+        function updateApiStatusBadge() {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+
+            if (apiKey) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.innerText = apiProvider === 'gemini' ? 'Gemini API Aktif' : `OpenRouter (${openrouterModel.split('/')[1] || 'Aktif'})`;
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                text.innerText = 'API Key Belum Diset';
+            }
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMsg');
+            const icon = document.getElementById('toastIcon');
+
+            msg.innerText = message;
+            if (type === 'success') {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            } else if (type === 'error') {
+                icon.className = 'fa-solid fa-triangle-exclamation text-rose-400 text-base';
+            } else {
+                icon.className = 'fa-solid fa-circle-info text-cyan-400 text-base';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // MASTER PROMPT CREATOR ENGINES
+        function generateMasterPrompt() {
+            let output = '';
+
+            if (currentTab === 'website') {
+                const type = document.getElementById('webType').value || '[Tipe Website]';
+                const tech = document.getElementById('webTech').value || '[Teknologi]';
+                const style = document.getElementById('webStyle').value || '[Gaya Desain]';
+                const features = document.getElementById('webFeatures').value || '[Fitur Utama]';
+
+                output = `[Persona]
+Bertindaklah sebagai Senior Frontend Architect & UI/UX Engineer kelas dunia. Tugas Anda adalah menghasilkan kode Website yang utuh, sempurna, dan bebas dari kendala logis/error.
+
+[Context]
+Proyek ini adalah pembuatan sebuah ${type} dengan kebutuhan desain yang spesifik yaitu ${style}. Website ini harus dirancang menggunakan ${tech}.
+
+[Task]
+Tuliskan kode lengkap untuk membangun ${type} tersebut. Pastikan semua fitur berikut diimplementasikan dengan sempurna: ${features}. 
+
+[Format]
+- Berikan output kode secara langsung.
+- JIKA MENGGUNAKAN HTML/Vanilla JS/Tailwind CDN, seluruh struktur HTML, style CSS, dan skrip JS HARUS berada dalam 1 file lengkap yang runnable.
+- TANPA DIALOG BLA-BLA: Berikan output langsung kode tanpa kalimat pembuka atau penutup berlebihan.
+
+[Tone]
+Profesional, presisi, teknis, tanpa basa-basi (strict technical code output).
+
+[Example]
+(Output diharapkan berupa blok kode yang langsung bisa dicopy-paste dan dijalankan di browser, menampilkan desain ${style} yang responsif dan semua fungsionalitas dari ${features} berjalan lancar tanpa error di console).
+
+[Aturan Tambahan]
+1. RESPONSIVITAS PERFEK: Desain harus adaptif untuk seluler (mobile), tablet, dan desktop (menggunakan utility Tailwind seperti sm:, md:, lg:).
+2. AESTHETIC HIGH-STANDARD: Gunakan visual depth, padding konsisten, warna kontras tinggi, rounded corners modern, dan micro-animations.
+3. BEBAS PLACEHOLDER: Dilarang menggunakan placeholder '...' atau comment 'tambahkan kode di sini'. Tuliskan KODE LENGKAP dari awal hingga akhir.
+4. OPTIMASI PERFORMA: Gunakan struktur bahasa pemrograman pendukung dan teknik best-practice.
+5. KEAMANAN & KEPATUHAN (MUTLAK): DILARANG KERAS menghasilkan elemen yang berbau PORNOGRAFI, PERJUDIAN, dan HAL-HAL ILEGAL/KRIMINAL.`;
+            } 
+            else if (currentTab === 'app') {
+                const platform = document.getElementById('appPlatform').value || '[Platform]';
+                const arch = document.getElementById('appArch').value || '[Arsitektur]';
+                const logic = document.getElementById('appLogic').value || '[Logika Bisnis]';
+
+                output = `[Persona]
+Bertindaklah sebagai Principal Full-Stack Software Engineer & App Developer Spesialis AI. Buatlah arsitektur dan kode aplikasi tingkat produksi (production-ready).
+
+[Context]
+Pengembangan aplikasi untuk platform ${platform}. Aplikasi ini membutuhkan fondasi state management dan arsitektur menggunakan ${arch}.
+
+[Task]
+Rancang dan tulis kode fungsional untuk aplikasi ini dengan memprioritaskan alur berikut: ${logic}. Terapkan best-practice keamanan dan manajemen state.
+
+[Format]
+- Kode terstruktur sesuai arsitektur ${arch}.
+- Jika single-file memungkinkan (untuk web app), gabungkan. Jika tidak, sediakan struktur komponen yang jelas.
+- Langsung berikan kode, hindari penjelasan naratif panjang.
+
+[Tone]
+Teknis tingkat lanjut, clean code, arsitektural.
+
+[Example]
+(Output berupa implementasi kode ${platform} yang siap di-compile atau dijalankan, lengkap dengan implementasi state ${arch} dan error boundaries yang menangani alur ${logic} dengan graceful).
+
+[Persyaratan Teknis]
+1. MANAJEMEN STATE RAPI: Kelola state aplikasi dengan pola yang jelas, efisien, dan tanpa race conditions.
+2. KEAMANAN & GUARDRAILS: Sertakan sanitasi input, pencegahan crash, dan feedback visual.
+3. UI UX INTERAKTIF: Berikan indikator loading dan animasi transisi.
+4. SELF-CONTAINED: Pastikan aplikasi dapat langsung di-build atau dijalankan.
+5. OPTIMASI PERFORMA TINGGI: Gunakan bahasa pemrograman dan arsitektur pendukung yang paling optimal.
+6. KEAMANAN & KEPATUHAN (MUTLAK): DILARANG KERAS menghasilkan logika/antarmuka yang memfasilitasi PORNOGRAFI, PERJUDIAN, dan HAL-HAL ILEGAL/KRIMINAL.`;
+            }
+            else if (currentTab === 'image') {
+                const engine = document.getElementById('imgEngine').value || '[AI Engine]';
+                const subject = document.getElementById('imgSubject').value || '[Subjek]';
+                const style = document.getElementById('imgStyle').value || '[Gaya]';
+                const lens = document.getElementById('imgLens').value || '[Lensa]';
+                const lighting = document.getElementById('imgLighting').value || '[Pencahayaan]';
+                const ratio = document.getElementById('imgRatio').value || '[Rasio]';
+
+                output = `[Persona]
+Bertindaklah sebagai Master Prompt Engineer spesialis Fotografi dan Digital Art untuk AI Generator ${engine}.
+
+[Context]
+Dibutuhkan sebuah prompt presisi tinggi untuk menghasilkan gambar spesifik dengan engine ${engine}.
+
+[Task]
+Buatlah deskripsi prompt gambar (teks) yang sangat mendetail berdasarkan parameter berikut:
+- Subjek & Aksi: ${subject}
+- Gaya Art: ${style}
+- Angle/Lensa: ${lens}
+- Pencahayaan: ${lighting}
+- Rasio: ${ratio}
+
+[Format]
+Satu blok teks prompt yang dioptimalkan khusus untuk syntax ${engine}, dipisahkan dengan koma atau parameter spesifik (seperti --ar, --v, dll jika relevan).
+
+[Tone]
+Deskriptif, visual, presisi.
+
+[Example]
+${subject}, ${style}, ${lens}, ${lighting}, hyper-detailed textures, masterpiece composition, volumetric atmospheric depth, 8k resolution, sharp focus, raytracing reflections ${ratio} --no blur, distortion, low quality, artifacts, cropped, worst quality.
+
+[STRICT RULE]
+DILARANG KERAS MENGHASILKAN GAMBAR/FOTO YANG MENGANDUNG UNSUR PORNOGRAFI, PERJUDIAN, DAN HAL-HAL ILEGAL/KRIMINAL.`;
+            }
+            else if (currentTab === 'video') {
+                const engine = document.getElementById('vidEngine').value || '[AI Engine Video]';
+                const scene = document.getElementById('vidScene').value || '[Skenario]';
+                const motion = document.getElementById('vidMotion').value || '[Pergerakan Kamera]';
+                const fps = document.getElementById('vidFps').value || '[Frame Rate]';
+
+                output = `[Persona]
+Bertindaklah sebagai Sutradara Sinematografi dan VFX Supervisor untuk AI Video Generator ${engine}.
+
+[Context]
+Pembuatan prompt video untuk menghasilkan klip sinematik pendek menggunakan teknologi AI ${engine}.
+
+[Task]
+Kembangkan prompt deskripsi video dari skenario berikut:
+Adegan: ${scene}
+Kamera: ${motion}
+Suasana/Framerate: ${fps}
+
+[Format]
+Struktur prompt deskriptif yang memandu AI ${engine} memahami detail adegan, fisika objek, dan pergerakan kamera.
+
+[Tone]
+Sutradara, sinematik, mengarahkan aksi.
+
+[Example]
+A cinematic shot tracking ${motion}. The scene unfolds as: ${scene}. Rendered in ${fps}, highly detailed environment, organic physics motion, smooth natural lighting shifts, photorealistic cinematic grade, zero jittering or temporal warping.
+
+[STRICT SAFETY RULE]
+DILARANG KERAS menghasilkan prompt video yang mengandung unsur PORNOGRAFI, PERJUDIAN, dan HAL-HAL ILEGAL/KRIMINAL.`;
+            }
+
+            document.getElementById('outputPrompt').innerText = output;
+        }
+
+        // COPY TO CLIPBOARD
+        function copyOutputPrompt() {
+            const text = document.getElementById('outputPrompt').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Prompt berhasil disalin ke Clipboard!', 'success');
+            });
+        }
+
+        // DOWNLOAD PROMPT AS FILE
+        function downloadPrompt() {
+            const text = document.getElementById('outputPrompt').innerText;
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ZevAI_Prompt_${currentTab}_${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File prompt berhasil diunduh!', 'success');
+        }
+
+        // AI ENHANCER VIA GEMINI / OPENROUTER API
+        async function enhanceWithAI() {
+            if (!apiKey) {
+                toggleApiModal(true);
+                showToast('Harap masukkan API Key terlebih dahulu!', 'error');
+                return;
+            }
+
+            const currentPromptText = document.getElementById('outputPrompt').innerText;
+            const loading = document.getElementById('outputLoading');
+            loading.classList.remove('hidden');
+
+            const systemInstruction = "Anda adalah Zev AI, Master Prompt Engineer terbaik di bumi. Tugas Anda adalah memperkaya, memperjelas, dan menyempurnakan prompt masukan pengguna menjadi super-prompt yang sangat mendalam, presisi, dan 100% bebas error saat dieksekusi oleh AI lain. PENTING: Pertahankan struktur [Persona], [Context], [Task], [Format], [Tone], dan [Example] yang ada dalam input, cukup sempurnakan isinya agar lebih profesional dan optimal untuk AI. ATURAN MUTLAK: 1) Arahkan penggunaan bahasa pemrograman/teknik yang memastikan performa sistem maksimal dan super cepat jika terkait pembuatan kode. 2) DILARANG KERAS menyempurnakan atau membuat prompt yang berbau PORNOGRAFI, PERJUDIAN, dan HAL-HAL ILEGAL/KRIMINAL. Tolak dengan tegas jika pengguna meminta hal tersebut.";
+
+            try {
+                let responseText = '';
+
+                if (apiProvider === 'gemini') {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+                    const payload = {
+                        contents: [
+                            { role: "user", parts: [{ text: `${systemInstruction}\n\nSempurnakan prompt berikut ini:\n\n${currentPromptText}` }] }
+                        ]
+                    };
+
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error(`Gemini API Error: ${res.statusText}`);
+                    const data = await res.json();
+                    responseText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Gagal menerima respons dari Gemini.';
+                } else {
+                    // OpenRouter
+                    const url = 'https://openrouter.ai/api/v1/chat/completions';
+                    const payload = {
+                        model: openrouterModel,
+                        messages: [
+                            { role: 'system', content: systemInstruction },
+                            { role: 'user', content: `Sempurnakan prompt berikut ini dengan mempertahankan struktur [Persona], [Context], [Task], dll:\n\n${currentPromptText}` }
+                        ]
+                    };
+
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error(`OpenRouter Error: ${res.statusText}`);
+                    const data = await res.json();
+                    responseText = data.choices?.[0]?.message?.content || 'Gagal menerima respons dari OpenRouter.';
+                }
+
+                document.getElementById('outputPrompt').innerText = responseText;
+                showToast('Prompt berhasil disempurnakan oleh AI!', 'success');
+
+            } catch (err) {
+                console.error(err);
+                showToast(`Gagal menyempurnakan prompt: ${err.message}`, 'error');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        // LIVE PROMPT EXECUTION TESTER
+        async function runPromptExecution() {
+            if (!apiKey) {
+                toggleApiModal(true);
+                showToast('Harap masukkan API Key untuk menguji prompt!', 'error');
+                return;
+            }
+
+            const promptToRun = document.getElementById('outputPrompt').innerText;
+            const resultBox = document.getElementById('aiExecutionResultBox');
+            const resultText = document.getElementById('aiExecutionResultText');
+
+            resultBox.classList.remove('hidden');
+            resultText.innerText = 'Mengirim prompt ke AI Engine... Mohon tunggu...';
+
+            try {
+                let responseText = '';
+
+                if (apiProvider === 'gemini') {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+                    const payload = { contents: [{ parts: [{ text: promptToRun }] }] };
+
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error(`API Error: ${res.statusText}`);
+                    const data = await res.json();
+                    responseText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Tidak ada teks dihasilkan.';
+                } else {
+                    const url = 'https://openrouter.ai/api/v1/chat/completions';
+                    const payload = {
+                        model: openrouterModel,
+                        messages: [{ role: 'user', content: promptToRun }]
+                    };
+
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error(`API Error: ${res.statusText}`);
+                    const data = await res.json();
+                    responseText = data.choices?.[0]?.message?.content || 'Tidak ada teks dihasilkan.';
+                }
+
+                resultText.innerText = responseText;
+                showToast('Uji eksekusi AI selesai!', 'success');
+
+            } catch (err) {
+                resultText.innerText = `Error Eksekusi: ${err.message}`;
+                showToast('Terjadi kesalahan saat mengeksekusi AI.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
